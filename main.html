@@ -1,0 +1,1240 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buried Lore — An Armchair Treasure Hunt</title>
+    <style>
+        :root {
+            --gold: #d9b25e;
+            --goldb: #f3d58a;
+            --parch: #ece0c6;
+            --parchd: #b9ac8c;
+            --crimson: #b24a36;
+            --ink: #3a2c19;
+            --inks: #6b5436
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        html,
+        body {
+            margin: 0;
+            padding: 0
+        }
+
+        body {
+            min-height: 100vh;
+            background: radial-gradient(ellipse at 50% 0%, #221810 0%, #140e09 55%, #0c0906 100%);
+            color: var(--parch);
+            font-family: Georgia, "Times New Roman", serif;
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden
+        }
+
+        .ic {
+            display: inline-block;
+            vertical-align: middle;
+            flex-shrink: 0
+        }
+
+        @keyframes floatUp {
+            0% {
+                transform: translateY(10px);
+                opacity: 0
+            }
+
+            12% {
+                opacity: var(--o)
+            }
+
+            88% {
+                opacity: var(--o)
+            }
+
+            100% {
+                transform: translateY(-130px);
+                opacity: 0
+            }
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(16px)
+            }
+
+            to {
+                opacity: 1;
+                transform: none
+            }
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg)
+            }
+        }
+
+        @keyframes drop {
+            0% {
+                transform: translateY(-16px) scale(.5);
+                opacity: 0
+            }
+
+            65% {
+                transform: translateY(3px) scale(1.06);
+                opacity: 1
+            }
+
+            100% {
+                transform: translateY(0) scale(1)
+            }
+        }
+
+        @keyframes shimmer {
+            to {
+                background-position: 200% center
+            }
+        }
+
+        .fadeup {
+            animation: fadeUp .6s ease both
+        }
+
+        .spinslow {
+            animation: spin 90s linear infinite;
+            transform-origin: center
+        }
+
+        .spinfast {
+            animation: spin 2.2s linear infinite;
+            transform-origin: center
+        }
+
+        .particles {
+            position: fixed;
+            inset: 0;
+            overflow: hidden;
+            pointer-events: none;
+            z-index: 0
+        }
+
+        .particle {
+            position: absolute;
+            bottom: -10px;
+            border-radius: 50%;
+            background: var(--goldb);
+            box-shadow: 0 0 6px var(--gold);
+            animation-name: floatUp;
+            animation-timing-function: linear;
+            animation-iteration-count: infinite
+        }
+
+        .btn {
+            cursor: pointer;
+            border: none;
+            transition: all .2s ease;
+            font-family: Georgia, serif
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 32px rgba(217, 178, 94, .4);
+            filter: brightness(1.06)
+        }
+
+        .btn:active {
+            transform: translateY(0)
+        }
+
+        .btn-gold {
+            background: linear-gradient(135deg, var(--goldb), var(--gold));
+            color: #221808;
+            font-weight: 700
+        }
+
+        .ghost {
+            background: transparent;
+            border: 1px solid rgba(217, 178, 94, .4);
+            color: #e7d9bb;
+            cursor: pointer;
+            transition: all .2s ease;
+            font-family: Georgia, serif
+        }
+
+        .ghost:hover {
+            background: rgba(217, 178, 94, .12);
+            border-color: rgba(217, 178, 94, .75)
+        }
+
+        .iconbtn {
+            cursor: pointer;
+            transition: all .2s;
+            background: rgba(217, 178, 94, .06);
+            border: 1px solid rgba(217, 178, 94, .28);
+            color: var(--gold);
+            display: flex;
+            align-items: center;
+            justify-content: center
+        }
+
+        .iconbtn:hover {
+            background: rgba(217, 178, 94, .16);
+            border-color: rgba(217, 178, 94, .65);
+            color: var(--goldb)
+        }
+
+        .chip {
+            cursor: pointer;
+            transition: all .2s;
+            background: rgba(217, 178, 94, .07);
+            border: 1px solid rgba(217, 178, 94, .3);
+            color: #cdbf9e;
+            font-family: Georgia, serif
+        }
+
+        .chip:hover {
+            border-color: rgba(217, 178, 94, .7);
+            color: var(--goldb);
+            background: rgba(217, 178, 94, .12)
+        }
+
+        .chip.active {
+            background: var(--gold);
+            color: #221808;
+            border-color: transparent;
+            font-weight: 600
+        }
+
+        .link {
+            cursor: pointer;
+            color: var(--gold);
+            transition: color .15s
+        }
+
+        .link:hover {
+            color: var(--goldb)
+        }
+
+        .scroll::-webkit-scrollbar {
+            width: 9px
+        }
+
+        .scroll::-webkit-scrollbar-thumb {
+            background: rgba(120, 90, 40, .35);
+            border-radius: 8px
+        }
+
+        .jscroll::-webkit-scrollbar {
+            width: 7px
+        }
+
+        .jscroll::-webkit-scrollbar-thumb {
+            background: rgba(217, 178, 94, .25);
+            border-radius: 8px
+        }
+
+        .pchip {
+            cursor: pointer;
+            transition: all .18s
+        }
+
+        .pchip:hover {
+            filter: brightness(1.05);
+            transform: translateY(-1px)
+        }
+
+        .mini {
+            transition: all .18s ease;
+            cursor: pointer
+        }
+
+        .mini:hover {
+            background: rgba(217, 178, 94, .12) !important;
+            border-color: rgba(217, 178, 94, .42) !important
+        }
+
+        .xbtn {
+            cursor: pointer;
+            transition: all .18s;
+            color: #9b8a63;
+            background: none;
+            border: none;
+            padding: 3px
+        }
+
+        .xbtn:hover {
+            color: var(--goldb)
+        }
+
+        input {
+            transition: all .2s
+        }
+
+        input:focus {
+            outline: none
+        }
+
+        .in-dark {
+            background: rgba(20, 14, 9, .7);
+            border: 1px solid rgba(217, 178, 94, .35);
+            color: var(--parch);
+            font-family: Georgia, serif
+        }
+
+        .in-dark:focus {
+            border-color: rgba(217, 178, 94, .85);
+            box-shadow: 0 0 0 3px rgba(217, 178, 94, .16)
+        }
+
+        .in-dark::placeholder {
+            color: rgba(185, 172, 140, .55)
+        }
+
+        .in-parch {
+            background: rgba(255, 250, 238, .7);
+            border: 1px solid rgba(120, 90, 40, .35);
+            color: var(--ink);
+            font-family: Georgia, serif
+        }
+
+        .in-parch:focus {
+            border-color: rgba(120, 90, 40, .7);
+            box-shadow: 0 0 0 3px rgba(120, 90, 40, .14)
+        }
+
+        /* welcome */
+        .wrap {
+            position: relative;
+            z-index: 1;
+            max-width: 760px;
+            margin: 0 auto;
+            padding: clamp(28px, 6vw, 64px) 20px 56px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center
+        }
+
+        .brandrow {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 24px;
+            color: var(--gold)
+        }
+
+        .eyebrow {
+            letter-spacing: .32em;
+            font-size: 12px;
+            text-transform: uppercase;
+            font-weight: 600
+        }
+
+        .title {
+            margin: 0;
+            font-weight: 700;
+            line-height: .95;
+            letter-spacing: .04em;
+            font-size: clamp(48px, 12vw, 98px);
+            background-image: linear-gradient(100deg, var(--goldb), #fff3d6, var(--gold), var(--goldb));
+            background-size: 220% auto;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            animation: shimmer 7s linear infinite;
+            text-shadow: 0 2px 30px rgba(217, 178, 94, .25)
+        }
+
+        .tagline {
+            margin: 20px 0 0;
+            font-size: clamp(16px, 2.4vw, 20px);
+            color: var(--parch);
+            max-width: 560px;
+            line-height: 1.6;
+            font-style: italic
+        }
+
+        .parchcard {
+            background: radial-gradient(circle at 20% 12%, #f3e9cf, #ece0c6 50%, #e2d4b0 100%);
+            border: 1px solid rgba(120, 90, 40, .4);
+            border-radius: 16px;
+            box-shadow: inset 0 0 50px rgba(120, 90, 40, .14), 0 18px 44px rgba(0, 0, 0, .5)
+        }
+
+        .dbody {
+            font-family: Georgia, serif;
+            color: var(--ink);
+            line-height: 1.7
+        }
+
+        .dbody p {
+            margin: 0 0 14px
+        }
+
+        .dbody p:last-child {
+            margin: 0
+        }
+
+        .seal {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: var(--crimson);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, .3)
+        }
+
+        /* explorer */
+        .shift {
+            position: relative;
+            z-index: 1;
+            transition: margin-left .3s ease
+        }
+
+        @media(min-width:1024px) {
+            body.journal-open .shift {
+                margin-left: 300px
+            }
+        }
+
+        .header {
+            border-bottom: 1px solid rgba(217, 178, 94, .2);
+            background: rgba(12, 9, 6, .6);
+            backdrop-filter: blur(6px)
+        }
+
+        .header-in {
+            max-width: 1080px;
+            margin: 0 auto;
+            padding: 13px 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap
+        }
+
+        .main {
+            max-width: 1080px;
+            margin: 0 auto;
+            padding: 26px 18px 60px
+        }
+
+        .journal {
+            position: fixed;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 300px;
+            z-index: 30;
+            transform: translateX(-302px);
+            transition: transform .3s ease;
+            display: flex;
+            flex-direction: column;
+            background: linear-gradient(180deg, #1d150d, #130d08);
+            border-right: 1px solid rgba(217, 178, 94, .22)
+        }
+
+        body.journal-open .journal {
+            transform: translateX(0)
+        }
+
+        @media(max-width:1023px) {
+            .journal {
+                width: min(330px, 86vw);
+                z-index: 40
+            }
+        }
+
+        .jbackdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(8, 6, 4, .6);
+            z-index: 39;
+            display: none
+        }
+
+        @media(max-width:1023px) {
+            body.journal-open .jbackdrop {
+                display: block
+            }
+        }
+
+        .jhead {
+            padding: 16px 16px 12px;
+            border-bottom: 1px solid rgba(217, 178, 94, .16);
+            display: flex;
+            align-items: center;
+            justify-content: space-between
+        }
+
+        .statgrid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 20px
+        }
+
+        .stat {
+            background: rgba(217, 178, 94, .06);
+            border: 1px solid rgba(217, 178, 94, .18);
+            border-radius: 10px;
+            padding: 10px 8px;
+            text-align: center
+        }
+
+        .sechead {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            font-weight: 700;
+            font-size: 12px;
+            letter-spacing: .05em;
+            text-transform: uppercase;
+            margin-bottom: 10px
+        }
+
+        .cardgrid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 18px;
+            align-items: stretch
+        }
+
+        @media(min-width:640px) {
+            .cardgrid {
+                grid-template-columns: 1fr 1fr
+            }
+        }
+
+        @media(min-width:1024px) {
+            .cardgrid {
+                grid-template-columns: 1fr 1fr 1fr
+            }
+        }
+
+        .card {
+            background: linear-gradient(160deg, rgba(45, 33, 20, .92), rgba(28, 20, 12, .95));
+            border: 1px solid rgba(217, 178, 94, .28);
+            border-radius: 16px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            position: relative;
+            overflow: hidden;
+            height: 100%;
+            transition: all .25s ease;
+            cursor: pointer
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(217, 178, 94, .6);
+            box-shadow: 0 20px 44px rgba(0, 0, 0, .55)
+        }
+
+        .cardnum {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 700;
+            flex-shrink: 0
+        }
+
+        .pin {
+            cursor: pointer;
+            transition: transform .2s ease;
+            transform-origin: center bottom
+        }
+
+        .pin:hover {
+            transform: scale(1.16)
+        }
+
+        .row2col {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 14px
+        }
+
+        @media(min-width:680px) {
+            .row2col {
+                grid-template-columns: 1fr 1fr
+            }
+        }
+
+        /* dossier */
+        .overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            background: rgba(8, 6, 4, .8);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            padding: 16px;
+            overflow-y: auto
+        }
+
+        .panel {
+            max-width: 770px;
+            width: 100%;
+            margin: 24px 0;
+            border-radius: 16px;
+            position: relative;
+            background: radial-gradient(circle at 22% 10%, #f5ebd2, #ece0c6 42%, #e1d2ad 100%);
+            box-shadow: inset 0 0 70px rgba(120, 90, 40, .16), 0 30px 80px rgba(0, 0, 0, .65);
+            border: 1px solid rgba(120, 90, 40, .4);
+            padding: 28px 28px 32px
+        }
+
+        .closeb {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            width: 34px;
+            height: 34px;
+            border-radius: 9px;
+            background: rgba(120, 90, 40, .14);
+            color: var(--ink);
+            display: flex;
+            align-items: center;
+            justify-content: center
+        }
+
+        .box {
+            border-radius: 12px;
+            padding: 14px 16px
+        }
+
+        .placebtn {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 6px 11px;
+            border-radius: 9px;
+            font-family: Georgia, serif;
+            font-size: 13px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer
+        }
+
+        .bubble-u {
+            align-self: flex-end;
+            max-width: 85%;
+            background: var(--ink);
+            color: var(--parch);
+            padding: 9px 13px;
+            border-radius: 12px 12px 3px 12px;
+            font-family: Georgia, serif;
+            font-size: 14px;
+            line-height: 1.45
+        }
+
+        .bubble-a {
+            align-self: flex-start;
+            max-width: 90%;
+            background: rgba(120, 90, 40, .1);
+            border: 1px solid rgba(120, 90, 40, .25);
+            color: var(--ink);
+            padding: 10px 14px;
+            border-radius: 12px 12px 12px 3px;
+            font-family: Georgia, serif;
+            font-size: 14.5px;
+            line-height: 1.55
+        }
+
+        .infoModal {
+            max-width: 520px;
+            width: 100%;
+            border-radius: 16px;
+            background: radial-gradient(circle at 20% 12%, #f3e9cf, #ece0c6 50%, #e2d4b0 100%);
+            border: 1px solid rgba(120, 90, 40, .4);
+            padding: 26px;
+            box-shadow: inset 0 0 50px rgba(120, 90, 40, .14), 0 24px 60px rgba(0, 0, 0, .6);
+            position: relative
+        }
+
+        ul.clean {
+            margin: 0;
+            padding-left: 0;
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px
+        }
+    </style>
+</head>
+
+<body>
+    <div id="app"></div>
+    <script>
+        "use strict";
+
+        /* ---------------- icons ---------------- */
+        var ICONS = {
+            compass: '<circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>',
+            mapPin: '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
+            coins: '<circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18"/><path d="M7 6h1v4"/><path d="m16.71 13.88.7.71-2.82 2.82"/>',
+            gem: '<path d="M6 3h12l4 6-10 13L2 9Z"/><path d="M11 3 8 9l4 13 4-13-3-6"/><path d="M2 9h20"/>',
+            anchor: '<circle cx="12" cy="5" r="3"/><line x1="12" y1="22" x2="12" y2="8"/><path d="M5 12H2a10 10 0 0 0 20 0h-3"/>',
+            sparkles: '<path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/>',
+            search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+            x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+            feather: '<path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z"/><line x1="16" y1="8" x2="2" y2="22"/><line x1="17.5" y1="15" x2="9" y2="15"/>',
+            landmark: '<line x1="3" y1="22" x2="21" y2="22"/><line x1="6" y1="18" x2="6" y2="11"/><line x1="10" y1="18" x2="10" y2="11"/><line x1="14" y1="18" x2="14" y2="11"/><line x1="18" y1="18" x2="18" y2="11"/><polygon points="12 2 20 7 4 7"/>',
+            chevronRight: '<path d="m9 18 6-6-6-6"/>',
+            chevronLeft: '<path d="m15 18-6-6 6-6"/>',
+            bookmark: '<path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/>',
+            bookmarkCheck: '<path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/><path d="m9 10 2 2 4-4"/>',
+            info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
+            scrollText: '<path d="M8 21h12a2 2 0 0 0 2-2v-2H10v2a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v3h4"/><path d="M19 17V5a2 2 0 0 0-2-2H4"/><path d="M15 8h-5"/><path d="M15 12h-5"/>',
+            users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+            clock: '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+            lightbulb: '<path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5.76.76 1.23 1.52 1.41 2.5"/>',
+            helpCircle: '<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
+            send: '<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>',
+            flag: '<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/>',
+            check: '<path d="M20 6 9 17l-5-5"/>',
+            trash: '<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+            bookOpen: '<path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>',
+            messageCircle: '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>'
+        };
+        function ic(name, size, color) { return '<svg class="ic" width="' + (size || 16) + '" height="' + (size || 16) + '" viewBox="0 0 24 24" fill="none" stroke="' + (color || 'currentColor') + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + (ICONS[name] || '') + '</svg>'; }
+        function compassRose(size, stroke, cls) {
+            var s = '<svg class="' + (cls || '') + '" width="' + size + '" height="' + size + '" viewBox="0 0 200 200">';
+            s += '<g fill="none" stroke="' + stroke + '" stroke-width="1.1"><circle cx="100" cy="100" r="94"/><circle cx="100" cy="100" r="80" stroke-dasharray="2 4"/><circle cx="100" cy="100" r="22"/></g>';
+            [0, 90, 180, 270].forEach(function (a) { s += '<polygon points="100,18 106,74 100,100 94,74" fill="' + stroke + '" opacity="0.95" transform="rotate(' + a + ' 100 100)"/>'; });
+            [45, 135, 225, 315].forEach(function (a) { s += '<polygon points="100,46 104,78 100,100 96,78" fill="' + stroke + '" opacity="0.45" transform="rotate(' + a + ' 100 100)"/>'; });
+            s += '<circle cx="100" cy="100" r="6" fill="' + stroke + '"/>';
+            s += '<g fill="' + stroke + '" font-family="Georgia, serif" font-size="13" text-anchor="middle" font-weight="700"><text x="100" y="14">N</text><text x="100" y="197">S</text><text x="192" y="105">E</text><text x="9" y="105">W</text></g></svg>';
+            return s;
+        }
+
+        /* ---------------- helpers ---------------- */
+        function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
+        function asArr(x) { return Array.isArray(x) ? x : (x == null || x === '' ? [] : [x]); }
+        function seeded(str, salt) { var h = 2166136261; var s = (str || '') + salt; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return ((h >>> 0) % 100000) / 100000; }
+        var CATS = { 'Buried Cache': { icon: 'coins', color: '#e0b352' }, 'Lost Mine & Minerals': { icon: 'gem', color: '#62c5a6' }, 'Pirate & Coastal': { icon: 'anchor', color: '#5aa6d6' }, 'Lost Payroll': { icon: 'landmark', color: '#d98a5a' }, 'Historical Oddity': { icon: 'sparkles', color: '#b88ad9' } };
+        function cat(c) { return CATS[c] || { icon: 'scrollText', color: '#d9b25e' }; }
+
+        /* ---------------- legend library ---------------- */
+        var FB = [
+            {
+                id: "fb-beale", title: "The Beale Ciphers", category: "Buried Cache", era: "1820s · revealed 1885", location: "Bedford County, Virginia", regions: ["virginia", "bedford", "lynchburg", "blue ridge", "appalachia", "roanoke"],
+                teaser: "A dying stranger left three coded papers said to pinpoint a fortune in gold, silver, and jewels buried in the Virginia hills — and only one of the three has ever been cracked.",
+                story: "In 1885 a Virginia pamphlet told of Thomas J. Beale, who in the 1820s supposedly buried a vast treasure in Bedford County and left three ciphers describing the hoard, its location, and the heirs meant to receive it. He entrusted them to an innkeeper and was never seen again.\n\nDecades later the second cipher was solved using the United States Declaration of Independence as its key, describing thousands of pounds of gold and silver. The first and third ciphers — the ones naming the spot and the owners — have resisted every codebreaker since.",
+                documented: ["The story appeared in an 1885 pamphlet sold by James B. Ward.", "Cipher No. 2 was decoded against the Declaration of Independence.", "No verified treasure has ever been recovered."],
+                folklore: ["Beale is said to have made his fortune from a western gold strike.", "Many believe the whole tale was a hoax to sell pamphlets."],
+                figures: [{ name: "Thomas J. Beale", note: "the depositor who vanished" }, { name: "Robert Morriss", note: "the innkeeper entrusted with the box" }, { name: "James B. Ward", note: "published the 1885 pamphlet" }],
+                events: [{ event: "The burials", note: "reportedly the 1820s" }, { event: "Pamphlet released", note: "1885, revealing the ciphers" }],
+                speculations: ["The keys to ciphers 1 and 3 may be other famous documents.", "If a hoax, the 'gold' was only ever ink and paper."],
+                relatedPlaces: [{ place: "Bedford, Virginia", why: "the county at the heart of the legend" }, { place: "Lynchburg, Virginia", why: "where the pamphlet and its characters circulated" }],
+                mysteries: ["What document unlocks ciphers No. 1 and No. 3?", "Did Thomas J. Beale ever exist?"],
+                area: "The rolling farmland of Bedford County in central Virginia, near the Blue Ridge.", sources: ["The Beale Papers (1885 pamphlet)", "Later cryptographic analyses"]
+            },
+            {
+                id: "fb-dutchman", title: "The Lost Dutchman's Mine", category: "Lost Mine & Minerals", era: "mid-to-late 1800s", location: "Superstition Mountains, Arizona", regions: ["arizona", "superstition", "phoenix", "apache junction", "tombstone", "tucson", "mesa", "scottsdale"],
+                teaser: "Somewhere in Arizona's jagged Superstition Mountains lies a gold source so rich and so cursed that the old prospector who knew it took its location to his grave.",
+                story: "Jacob Waltz, a German immigrant nicknamed 'the Dutchman,' was rumored to have found an extraordinarily rich gold source in the Superstition Mountains east of Phoenix. On his deathbed in 1891 he is said to have given clues to its whereabouts — clues that have launched more than a century of searches.\n\nThe legend braids together earlier Spanish and Peralta-family mining tales, Apache warnings of sacred ground, and a long roll of searchers who never returned. To this day no mine matching the description has been proven.",
+                documented: ["Jacob Waltz was a real German-born prospector who died in Phoenix in 1891.", "The Superstition Mountains are a rugged range now partly protected wilderness.", "Many documented expeditions have searched and failed."],
+                folklore: ["Apache lore warns the land is guarded by the Thunder Gods.", "The mine is said to carry a curse on those who seek it."],
+                figures: [{ name: "Jacob 'the Dutchman' Waltz", note: "the prospector at the center" }, { name: "The Peralta family", note: "earlier miners of regional lore" }],
+                events: [{ event: "Waltz's deathbed clues", note: "1891, Phoenix" }, { event: "Generations of searches", note: "1890s to today" }],
+                speculations: ["The 'mine' may have been a cache of high-grade ore, not a vein.", "Some clues point toward Weaver's Needle."],
+                relatedPlaces: [{ place: "Apache Junction, Arizona", why: "gateway town to the Superstitions and its museum" }, { place: "Tombstone, Arizona", why: "heart of Arizona's silver-and-gold frontier lore" }],
+                mysteries: ["Was there ever a true mine, or only a hidden cache?", "What did Waltz's final clues actually mean?"],
+                area: "The Superstition Wilderness east of Phoenix — a maze of cliffs and canyons.", sources: ["Arizona pioneer histories", "Superstition Mountain folklore collections"]
+            },
+            {
+                id: "fb-oakisland", title: "The Oak Island Money Pit", category: "Buried Cache", era: "first dug 1795", location: "Oak Island, Nova Scotia", regions: ["nova scotia", "oak island", "mahone", "canada", "maritime", "halifax", "lunenburg"],
+                teaser: "On a small Nova Scotia island a teenager found a strange depression in 1795 — and every dig since has struck flooded tunnels that drown the shaft before anyone reaches the bottom.",
+                story: "As the legend goes, in 1795 young Daniel McGinnis found a circular depression on Oak Island and began to dig, striking layers of logs at regular depths. Generations of treasure hunters followed, describing flood tunnels seemingly engineered to fill the shaft whenever they drew close.\n\nTheories about what waits below range from pirate gold to lost crown jewels to manuscripts — but the famous 'Money Pit' has swallowed fortunes and several lives without yielding a confirmed prize.",
+                documented: ["Oak Island is a real island in Mahone Bay, Nova Scotia.", "Organized treasure digs have occurred for over two centuries.", "Several searchers have died during excavations."],
+                folklore: ["Pirates such as Captain Kidd are said to have buried loot here.", "Some tales claim the pit hides sacred relics."],
+                figures: [{ name: "Daniel McGinnis", note: "credited with the 1795 discovery" }, { name: "Generations of treasure companies", note: "who dug the pit ever deeper" }],
+                events: [{ event: "First excavation", note: "1795" }, { event: "Repeated flooding", note: "recorded across many digs" }],
+                speculations: ["The 'flood tunnels' may be natural sinkhole hydrology.", "Any contents could be ordinary colonial-era debris."],
+                relatedPlaces: [{ place: "Mahone Bay, Nova Scotia", why: "the island-dotted bay around Oak Island" }, { place: "Lunenburg, Nova Scotia", why: "a historic port steeped in maritime legend" }],
+                mysteries: ["Is the Money Pit man-made or a natural formation?", "What, if anything, lies at the bottom?"],
+                area: "Oak Island in Mahone Bay on Nova Scotia's South Shore.", sources: ["19th-century Nova Scotia newspaper accounts", "Long-running treasure-hunt records"]
+            },
+            {
+                id: "fb-blackbeard", title: "Blackbeard's Lost Hoard", category: "Pirate & Coastal", era: "1718", location: "Outer Banks, North Carolina", regions: ["north carolina", "outer banks", "ocracoke", "beaufort", "nags head", "hatteras", "wilmington"],
+                teaser: "The most feared pirate of his age ran his flagship aground off the Carolina coast in 1718 — and whispers of what he hid before his last battle still drift along the Outer Banks.",
+                story: "Edward Teach, better known as Blackbeard, terrorized the Atlantic coast until his flagship Queen Anne's Revenge grounded near Beaufort Inlet, North Carolina, in 1718. He was killed in battle off Ocracoke later that year.\n\nLegend insists the pirate stashed treasure among the sounds and islands before his death, telling no one its location. His wreck was located in 1996, yet no fabled buried hoard has ever surfaced.",
+                documented: ["Edward Teach (Blackbeard) was killed off Ocracoke in November 1718.", "The wreck believed to be Queen Anne's Revenge was found near Beaufort Inlet in 1996.", "Thousands of recovered artifacts are documented and conserved."],
+                folklore: ["Blackbeard reputedly said only he and the devil knew where his treasure lay.", "His ghost is said to roam the Ocracoke shore."],
+                figures: [{ name: "Edward 'Blackbeard' Teach", note: "the pirate captain" }, { name: "Lt. Robert Maynard", note: "the officer who killed him" }],
+                events: [{ event: "Queen Anne's Revenge grounds", note: "1718, Beaufort Inlet" }, { event: "Blackbeard's final battle", note: "1718, off Ocracoke" }],
+                speculations: ["Any 'treasure' may have been spent or seized at capture.", "Coastal storms could have scattered caches long ago."],
+                relatedPlaces: [{ place: "Ocracoke, North Carolina", why: "site of Blackbeard's last stand" }, { place: "Beaufort, North Carolina", why: "near the wreck and its museum exhibits" }],
+                mysteries: ["Did Blackbeard hide any treasure at all?", "What secrets remain in the unexcavated wreck?"],
+                area: "The Outer Banks and sounds of coastal North Carolina, around Beaufort and Ocracoke.", sources: ["Colonial court and naval records", "North Carolina maritime archaeology reports"]
+            },
+            {
+                id: "fb-confederate", title: "The Lost Confederate Gold", category: "Lost Payroll", era: "1865", location: "Washington, Georgia", regions: ["georgia", "virginia", "south carolina", "north carolina", "richmond", "danville", "washington", "atlanta", "savannah", "the south", "confederate", "augusta"],
+                teaser: "As the Confederacy collapsed in 1865, a treasury in gold and silver fled south by wagon and rail — and a sizable portion of it simply vanished from the record.",
+                story: "In the final days of the Civil War, the Confederate treasury was evacuated from Richmond as the government fled. The convoy of coin and bullion moved through Virginia and the Carolinas into Georgia amid chaos and disbanding troops.\n\nMuch of the treasury was accounted for, paid out, or seized — but stories persist of strongboxes hidden, buried, or stolen along the route, never officially recovered.",
+                documented: ["The Confederate government evacuated Richmond in April 1865.", "A treasury train did move south with specie and bullion.", "Portions were paid to troops and later captured by Union forces."],
+                folklore: ["Tales claim chests were buried by roadsides and creek banks across the South.", "Some say loyal officers hid gold meaning to return for it."],
+                figures: [{ name: "Jefferson Davis", note: "the fleeing Confederate president" }, { name: "Treasury and escort officers", note: "who guarded the convoy" }],
+                events: [{ event: "Richmond evacuated", note: "April 1865" }, { event: "Treasury moves south", note: "through the Carolinas into Georgia" }],
+                speculations: ["Missing amounts may simply be accounting gaps amid the collapse.", "Any caches could lie along the documented escape routes."],
+                relatedPlaces: [{ place: "Washington, Georgia", why: "tied to the treasury's final days" }, { place: "Danville, Virginia", why: "a stop on the government's flight south" }],
+                mysteries: ["How much of the treasury is genuinely unaccounted for?", "Were any caches truly buried, or is it all rumor?"],
+                area: "The wartime escape corridor from Richmond south through the Carolinas into Georgia.", sources: ["Civil War government and military records", "Reconstruction-era regional accounts"]
+            },
+            {
+                id: "fb-fenn", title: "Forrest Fenn's Treasure", category: "Historical Oddity", era: "hidden c. 2010 · found 2020", location: "Rocky Mountains, Wyoming", regions: ["rocky mountains", "rockies", "wyoming", "new mexico", "colorado", "montana", "santa fe", "yellowstone", "denver"],
+                teaser: "An eccentric art dealer hid a bronze chest of gold and jewels somewhere in the Rocky Mountains and published a poem of clues — sending tens of thousands into the wild for a decade.",
+                story: "Around 2010, art and antiquities dealer Forrest Fenn reportedly hid a chest filled with gold coins, nuggets, and gemstones somewhere in the Rocky Mountains, embedding nine clues in a poem in his memoir.\n\nThe hunt drew searchers from around the world — and a few deaths in dangerous terrain — until 2020, when Fenn announced the chest had been found. The hiding spot was later said to be in Wyoming.",
+                documented: ["Forrest Fenn was a real Santa Fe art dealer (1930–2020).", "He published a poem of clues in his 2010 memoir.", "He announced the treasure was found in June 2020."],
+                folklore: ["Searchers traded countless theories about the poem's true meaning.", "Some still doubt the chest was ever hidden as described."],
+                figures: [{ name: "Forrest Fenn", note: "who created and hid the treasure" }, { name: "Jack Stuef", note: "later identified as the finder" }],
+                events: [{ event: "Treasure hidden", note: "around 2010" }, { event: "Treasure found", note: "June 2020" }],
+                speculations: ["The poem's clues pointed to a specific Wyoming location.", "Debate continues over how literal each clue was."],
+                relatedPlaces: [{ place: "Santa Fe, New Mexico", why: "Fenn's home and the hunt's spiritual base" }, { place: "Yellowstone region, Wyoming", why: "long suspected — and reportedly near — the spot" }],
+                mysteries: ["How were the poem's clues meant to be read?", "Why did Fenn create the hunt at all?"],
+                area: "The northern Rocky Mountains, with the find reportedly in Wyoming.", sources: ["Forrest Fenn's memoir 'The Thrill of the Chase'", "2020 news reports of the discovery"]
+            },
+            {
+                id: "fb-lafitte", title: "Jean Lafitte's Buried Plunder", category: "Pirate & Coastal", era: "early 1800s", location: "New Orleans, Louisiana", regions: ["louisiana", "new orleans", "galveston", "texas", "barataria", "gulf", "grand isle", "lafitte", "bayou", "houston"],
+                teaser: "The gentleman pirate who helped save New Orleans is said to have buried Spanish gold along the bayous and barrier islands of the Gulf — then sailed off, leaving only rumors behind.",
+                story: "Jean Lafitte ran a smuggling and privateering empire out of Barataria Bay south of New Orleans in the early 1800s, then won a pardon by aiding Andrew Jackson at the 1815 Battle of New Orleans. He later moved his operation to Galveston before vanishing from the record.\n\nFor two centuries, Gulf Coast lore has placed Lafitte's buried plunder under marked live oaks, on Grand Isle, and along the Texas shore — none of it ever convincingly found.",
+                documented: ["Jean Lafitte was a real privateer based at Barataria Bay.", "His men aided the American victory at the Battle of New Orleans in 1815.", "He later operated from Galveston, Texas, before disappearing."],
+                folklore: ["Tales place caches beneath marked live oaks along the bayous.", "Some say his ghost guards treasure on Grand Isle."],
+                figures: [{ name: "Jean Lafitte", note: "the 'gentleman pirate' of the Gulf" }, { name: "Pierre Lafitte", note: "his brother and partner" }, { name: "Andrew Jackson", note: "whom Lafitte aided in 1815" }],
+                events: [{ event: "Barataria smuggling empire", note: "early 1800s" }, { event: "Battle of New Orleans", note: "1815" }],
+                speculations: ["Caches, if real, may lie along Barataria and the Louisiana coast.", "His Galveston years may hide a separate trove."],
+                relatedPlaces: [{ place: "Galveston, Texas", why: "Lafitte's later base of operations" }, { place: "Grand Isle, Louisiana", why: "long tied to Lafitte burial lore" }],
+                mysteries: ["Did Lafitte bury anything at all, or spend it freely?", "What became of him after Galveston?"],
+                area: "The bayous and barrier islands south of New Orleans, and the Texas Gulf coast.", sources: ["Louisiana and Texas historical records", "Gulf Coast folklore collections"]
+            },
+            {
+                id: "fb-kidd", title: "Captain Kidd's Coastal Cache", category: "Pirate & Coastal", era: "1699", location: "Long Island, New York", regions: ["new york", "long island", "massachusetts", "new england", "connecticut", "rhode island", "gardiners", "block island", "boston", "salem", "maine"],
+                teaser: "Before he was hanged for piracy, Captain Kidd buried a portion of his treasure on a New York island — and three centuries of seekers believe he hid far more along the northeastern shore.",
+                story: "Scottish-born Captain William Kidd, accused of piracy, buried part of his treasure on Gardiners Island off Long Island in 1699 before sailing to Boston, where he was arrested and shipped to London for trial.\n\nThe Gardiners Island cache was recovered and used as evidence against him, but legend insists Kidd salted away more along Long Island Sound and the New England coast — fuel for treasure hunters ever since.",
+                documented: ["William Kidd was tried and executed for piracy in London in 1701.", "He buried treasure on Gardiners Island, New York, in 1699.", "That cache was recovered and entered as trial evidence."],
+                folklore: ["Stories claim further hoards lie along Long Island and Block Island.", "His curse is said to follow anyone who disturbs his gold."],
+                figures: [{ name: "Captain William Kidd", note: "the privateer-turned-accused-pirate" }, { name: "The Earl of Bellomont", note: "the governor who had him arrested" }],
+                events: [{ event: "Gardiners Island burial", note: "1699" }, { event: "Arrest in Boston", note: "1699, then trial in London" }],
+                speculations: ["Any further caches may dot the Long Island Sound shoreline.", "Much 'Kidd treasure' lore likely attaches his name to unrelated finds."],
+                relatedPlaces: [{ place: "Block Island, Rhode Island", why: "a recurring site in Kidd legend" }, { place: "Boston, Massachusetts", why: "where Kidd was seized" }],
+                mysteries: ["Did Kidd hide treasure beyond Gardiners Island?", "How much of the 'Kidd' lore is later invention?"],
+                area: "The islands and shores of Long Island Sound and the New England coast.", sources: ["English admiralty trial records (1701)", "Colonial New York and New England accounts"]
+            },
+            {
+                id: "fb-adams", title: "The Lost Adams Diggings", category: "Lost Mine & Minerals", era: "1860s", location: "Southwest, New Mexico", regions: ["new mexico", "arizona", "southwest", "gila", "zuni", "datil", "socorro", "albuquerque"],
+                teaser: "A canyon so thick with gold that nuggets lay in the streambed — then a massacre, a panicked escape, and a survivor who could never find his way back.",
+                story: "In the 1860s, a man known only as Adams was reportedly led to a gold-rich canyon in the rugged country of the New Mexico–Arizona borderlands. After an attack scattered or killed the party, Adams escaped but could never relocate the canyon.\n\nGenerations of prospectors have hunted the 'Lost Adams Diggings' across the Datil and Gila country, guided by his vague clues of a zigzag canyon and a distinctive peak — and none have proven the find.",
+                documented: ["The legend is a documented fixture of Southwestern mining lore from the 1860s.", "The Datil, Gila, and Zuni country it points to is real, rugged terrain.", "No verified diggings matching the tale have been located."],
+                folklore: ["An Apache attack is woven through every version of the story.", "Some say the canyon is hidden by a curse or by shifting landmarks."],
+                figures: [{ name: "Adams", note: "the survivor who could never return" }, { name: "A local guide", note: "said to have led the party in" }],
+                events: [{ event: "The discovery and attack", note: "1860s" }, { event: "Endless re-searches", note: "19th century onward" }],
+                speculations: ["Clues point somewhere in the Datil–Gila highlands.", "The 'gold canyon' may have grown in the retelling."],
+                relatedPlaces: [{ place: "Socorro, New Mexico", why: "a hub of Adams Diggings searches" }, { place: "Gila Wilderness, New Mexico", why: "rugged heart of the search country" }],
+                mysteries: ["Where is the zigzag canyon Adams described?", "Did the diggings ever hold the gold the legend claims?"],
+                area: "The rugged Datil and Gila highlands of western New Mexico toward the Arizona line.", sources: ["Southwestern pioneer and mining histories", "Regional folklore collections"]
+            },
+            {
+                id: "fb-saddleridge", title: "The Saddle Ridge Hoard", category: "Buried Cache", era: "buried 1800s · found 2013", location: "Gold Country, California", regions: ["california", "sierra", "gold country", "nevada", "sacramento", "placer", "sutter", "san francisco", "calaveras", "tuolumne", "placerville"],
+                teaser: "A California couple out walking their dog spotted a rusty can poking from the dirt — and unearthed millions in Gold Rush-era coins buried on their own land.",
+                story: "In 2013, a couple in California's Gold Country reportedly found eight buried cans packed with more than 1,400 gold coins dating from the mid-to-late 1800s, hidden on their rural property. It became one of the largest buried-coin finds in American history.\n\nWho buried the coins, and why, has never been established — leaving an irresistible mystery beneath the foothills where the Gold Rush once roared.",
+                documented: ["The Saddle Ridge Hoard was reported found in California in 2013.", "It contained over 1,400 gold coins from the 1800s.", "It is among the most valuable buried-coin finds recorded in the U.S."],
+                folklore: ["Rumors tried to tie it to old mint thefts (later doubted).", "Locals trade theories about a long-dead miner's secret savings."],
+                figures: [{ name: "The finders", note: "a couple who kept their identity private" }, { name: "An unknown depositor", note: "whoever buried the cans long ago" }],
+                events: [{ event: "The coins buried", note: "mid-to-late 1800s" }, { event: "The hoard found", note: "2013" }],
+                speculations: ["The coins may have been a distrustful miner's hidden savings.", "Other caches could lie elsewhere in the foothills."],
+                relatedPlaces: [{ place: "Placerville, California", why: "a Gold Rush hub in the find's region" }, { place: "Sierra Nevada foothills, California", why: "the gold country where it was found" }],
+                mysteries: ["Who buried the Saddle Ridge coins, and why?", "Are there more cans still in the ground?"],
+                area: "California's Sierra Nevada foothills — the historic Gold Country.", sources: ["2013 news reports of the discovery", "Numismatic analyses of the hoard"]
+            }
+        ];
+        var FB_BY_ID = {}; FB.forEach(function (e) { FB_BY_ID[e.id] = e; });
+        function toLead(e, i) { return { id: e.id, title: e.title, category: e.category, era: e.era, teaser: e.teaser, location: e.location, n: (i || 0) + 1 }; }
+        function searchLibrary(q) { var ql = (q || '').toLowerCase(); var matched = FB.filter(function (e) { return e.regions.some(function (rk) { return ql.indexOf(rk) >= 0; }); }); if (matched.length) return { list: matched, matched: true }; return { list: FB, matched: false }; }
+
+        function localAnswer(d, question) {
+            var q = (question || '').toLowerCase();
+            var L = function (a) { return asArr(a).map(function (x) { return (typeof x === 'string') ? x : (x.note || x.name || x.event || x.place || x.why || ''); }).filter(Boolean); };
+            var figs = asArr(d.figures).map(function (f) { return f && f.name ? f.name + (f.note ? ' (' + f.note + ')' : '') : (typeof f === 'string' ? f : ''); }).filter(Boolean);
+            var evs = asArr(d.events).map(function (e) { return e && e.event ? e.event + (e.note ? ' — ' + e.note : '') : (typeof e === 'string' ? e : ''); }).filter(Boolean);
+            var places = asArr(d.relatedPlaces).map(function (p) { return p && p.place ? p.place + (p.why ? ' (' + p.why + ')' : '') : (typeof p === 'string' ? p : ''); }).filter(Boolean);
+            var spec = L(d.speculations), myst = L(d.mysteries), doc = L(d.documented), folk = L(d.folklore), area = (typeof d.area === 'string' ? d.area : '');
+            var out = '';
+            if (/(where|hidden|buried|located|location|find|spot|dig)/.test(q)) { out = (area ? area + ' ' : '') + (spec.length ? 'As for where it may lie, the leading theories: ' + spec.join('; ') + '.' : 'No one has ever pinned down the spot — that uncertainty is the heart of the legend.'); }
+            else if (/(who|people|person|searched|seeker|finder|figure|character|name)/.test(q)) { out = figs.length ? 'The figures tied to this tale: ' + figs.join('; ') + '.' : 'The records name no clear central figures.'; if (evs.length) out += ' Notable turns: ' + evs.join('; ') + '.'; }
+            else if (/(when|happen|history|date|year|event|occur|timeline)/.test(q)) { out = evs.length ? 'Key happenings: ' + evs.join('; ') + '.' : ''; if (doc.length) out += (out ? ' ' : '') + 'On the documented side: ' + doc.join('; ') + '.'; if (!out) out = 'The timeline is hazy at best.'; }
+            else if (/(related|nearby|other|explore|next|connect|else)/.test(q)) { out = places.length ? 'Worth exploring next: ' + places.join('; ') + '.' : 'No closely linked sites are recorded — try searching a nearby region from the map.'; }
+            else if (/(real|true|fact|proof|evidence|documented|verified|confirm)/.test(q)) { out = doc.length ? "What's actually documented: " + doc.join('; ') + '.' : 'Hard documentation is thin here — this one leans on legend.'; }
+            else if (/(rumor|legend|story|curse|myth|folklore|tale|ghost)/.test(q)) { out = folk.length ? 'The folklore and rumor: ' + folk.join('; ') + '.' : 'The legend carries surprisingly few embellishments.'; }
+            else { var bits = []; if (doc.length) bits.push("What's documented: " + doc.slice(0, 2).join('; ') + '.'); if (myst.length) bits.push('Still unsolved: ' + myst.join('; ') + '.'); if (spec.length) bits.push('One theory worth chasing: ' + spec[0] + '.'); out = bits.join(' ') || 'This dossier holds the whole of what is known — pull any thread above.'; }
+            return out;
+        }
+
+        /* ---------------- state + persistence ---------------- */
+        var state = {
+            screen: 'welcome', location: '', leads: null, loadingLeads: false, fallbackMode: false, filter: 'All',
+            activeLead: null, dossier: null, dStatus: 'loading', dossierSeen: {}, qa: {}, qaLoading: false,
+            regions: [], uncovered: [], saved: [], threads: [],
+            journalOpen: window.matchMedia('(min-width:1024px)').matches, showInfo: false, showAllUncovered: false, _loaderTimer: null, _token: 0, _open: 0
+        };
+        var SUGGESTED = ["Where might it be hidden?", "Who searched for it before?", "What became of the people involved?", "Any related legends nearby?"];
+
+        function loadJournal() { try { var r = localStorage.getItem('buried-lore-journal'); if (r) { var j = JSON.parse(r); state.regions = j.regions || []; state.uncovered = j.uncovered || []; state.saved = j.saved || []; state.threads = j.threads || []; } } catch (e) { } }
+        function saveJournal() { try { localStorage.setItem('buried-lore-journal', JSON.stringify({ regions: state.regions, uncovered: state.uncovered, saved: state.saved, threads: state.threads })); } catch (e) { } }
+
+        function leadKey(l) { return (l.location || state.location) + '|' + l.id; }
+        function isSaved(l) { return state.saved.some(function (s) { return leadKey(s) === leadKey(l); }); }
+        function placeId(p) { return 'place|' + p; }
+        function mysteryId(t) { return 'q|' + (t || '').slice(0, 44); }
+        function isFlagged(id) { return state.threads.some(function (t) { return t.id === id; }); }
+
+        function recordRegion(q) { state.regions = [{ q: q, ts: Date.now() }].concat(state.regions.filter(function (r) { return r.q !== q; })).slice(0, 40); saveJournal(); }
+        function recordUncovered(l) { var k = leadKey(l); state.uncovered = [{ id: l.id, title: l.title, category: l.category, era: l.era, teaser: l.teaser, location: l.location, n: l.n, ts: Date.now() }].concat(state.uncovered.filter(function (u) { return leadKey(u) !== k; })).slice(0, 60); saveJournal(); }
+        function toggleSave(l) { var k = leadKey(l); if (state.saved.some(function (s) { return leadKey(s) === k; })) state.saved = state.saved.filter(function (s) { return leadKey(s) !== k; }); else state.saved = [{ id: l.id, title: l.title, category: l.category, era: l.era, teaser: l.teaser, location: l.location, n: l.n }].concat(state.saved); saveJournal(); }
+        function addThread(item) { if (state.threads.some(function (t) { return t.id === item.id; })) return; item.done = false; item.ts = Date.now(); state.threads = [item].concat(state.threads).slice(0, 60); saveJournal(); }
+        function toggleThread(id) { state.threads = state.threads.map(function (t) { return t.id === id ? Object.assign({}, t, { done: !t.done }) : t; }); saveJournal(); }
+        function markThreadDone(id) { state.threads = state.threads.map(function (t) { return t.id === id ? Object.assign({}, t, { done: true }) : t; }); saveJournal(); }
+        function removeThread(id) { state.threads = state.threads.filter(function (t) { return t.id !== id; }); saveJournal(); }
+
+        function isMobile() { return window.matchMedia('(max-width:1023px)').matches; }
+
+        /* ---------------- actions ---------------- */
+        function startHunt(loc) {
+            var q = (loc || '').trim(); if (!q) return; state.location = q; state.screen = 'app'; state.activeLead = null; state.filter = 'All'; recordRegion(q);
+            state.loadingLeads = true; state.leads = null; render();
+            var tok = ++state._token;
+            setTimeout(function () { if (state._token !== tok) return; var r = searchLibrary(q); state.leads = r.list.map(toLead); state.fallbackMode = !r.matched; state.loadingLeads = false; render(); }, 850);
+            if (isMobile()) state.journalOpen = false;
+        }
+        function explorePlace(p) { markThreadDone(placeId(p)); startHunt(p); }
+        function openLead(l) {
+            state.activeLead = l; recordUncovered(l); state.qaInputVal = ''; if (isMobile()) state.journalOpen = false;
+            var fb = FB_BY_ID[l.id]; if (!fb) { render(); return; }
+            var k = leadKey(l);
+            if (state.dossierSeen[k]) { state.dossier = fb; state.dStatus = 'full'; render(); return; }
+            state.dossier = null; state.dStatus = 'loading'; render();
+            var op = ++state._open;
+            setTimeout(function () { if (state._open !== op) return; state.dossier = fb; state.dStatus = 'full'; state.dossierSeen[k] = true; render(); }, 650);
+        }
+        function closeDossier() { state.activeLead = null; state.dossier = null; render(); }
+
+        /* Q&A via direct DOM (keeps focus + scroll) */
+        function bubbleU(t) { return '<div class="bubble-u">' + esc(t) + '</div>'; }
+        function bubbleA(t) { return '<div class="bubble-a"><div style="display:flex;align-items:center;gap:6px;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--inks);font-weight:700;margin-bottom:5px">' + ic('feather', 12, 'var(--inks)') + ' Archivist</div>' + esc(t) + '</div>'; }
+        function sendQuestion(qArg) {
+            if (!state.activeLead || !state.dossier || state.qaLoading) return;
+            var inp = document.getElementById('qaInput');
+            var q = (qArg !== undefined ? qArg : (inp ? inp.value : '')).trim();
+            if (!q) return;
+            var k = leadKey(state.activeLead);
+            var sug = document.getElementById('qaSuggest'); if (sug) sug.style.display = 'none';
+            var thread = document.getElementById('qaThread'); if (!thread) return;
+            if (inp) { inp.value = ''; inp.focus(); }
+            thread.insertAdjacentHTML('beforeend', bubbleU(q));
+            thread.insertAdjacentHTML('beforeend', '<div id="qaLoadingBubble" class="bubble-a" style="color:var(--inks);display:flex;align-items:center;gap:8px">' + ic('compass', 15, 'var(--inks)') + ' leafing through the dossier…</div>');
+            var lb = document.getElementById('qaLoadingBubble'); if (lb) lb.scrollIntoView({ block: 'nearest' });
+            state.qaLoading = true;
+            if (!state.qa[k]) state.qa[k] = []; state.qa[k].push({ role: 'user', content: q });
+            setTimeout(function () {
+                var ans = localAnswer(state.dossier, q);
+                var lb2 = document.getElementById('qaLoadingBubble'); if (lb2) lb2.remove();
+                var th = document.getElementById('qaThread'); if (th) { th.insertAdjacentHTML('beforeend', bubbleA(ans)); var last = th.lastElementChild; if (last) last.scrollIntoView({ block: 'nearest' }); }
+                state.qa[k].push({ role: 'assistant', content: ans });
+                state.qaLoading = false;
+            }, 650);
+        }
+
+        /* ---------------- render: welcome ---------------- */
+        var PARTICLES = (function () { var s = '<div class="particles">'; for (var i = 0; i < 18; i++) { var left = Math.random() * 100, size = 1.5 + Math.random() * 3, delay = Math.random() * 12, dur = 9 + Math.random() * 9, o = 0.15 + Math.random() * 0.4; s += '<span class="particle" style="left:' + left + '%;width:' + size + 'px;height:' + size + 'px;animation-duration:' + dur + 's;animation-delay:' + delay + 's;--o:' + o + '"></span>'; } return s + '</div>'; })();
+        var EXAMPLES = ["Salem, Massachusetts", "New Orleans, Louisiana", "Tombstone, Arizona", "Outer Banks, North Carolina"];
+        function disclaimerHTML() { return '<div class="dbody"><p><strong>Buried Lore</strong> is a virtual treasure hunt — a way to uncover the gold, lost caches, pirate lore, and tall tales woven through legend and history, all from the comfort of your couch.</p><p>Every legend here is for storytelling and curiosity only. Please don\'t go wandering, digging, trespassing, disturbing land, or removing any real property based on what you read. We keep documented history and folklore plainly separated, so you always know what\'s fact and what\'s fireside rumor.</p><p style="color:var(--crimson);font-weight:600">The treasure isn\'t in the ground — it\'s in the tale. Enjoy the hunt, and leave the world exactly as you found it.</p></div>'; }
+        function welcomeHTML() {
+            var chips = EXAMPLES.map(function (ex) { return '<button class="chip" data-action="start-hunt" data-loc="' + esc(ex) + '" style="padding:6px 12px;border-radius:20px;font-size:12.5px">' + esc(ex) + '</button>'; }).join('');
+            return PARTICLES +
+                '<div style="position:fixed;left:50%;top:46%;transform:translate(-50%,-50%);pointer-events:none;z-index:0">' + compassRose(620, 'var(--gold)', 'spinslow') + '</div>' +
+                '<div style="position:fixed;left:50%;top:46%;transform:translate(-50%,-50%);pointer-events:none;z-index:0;opacity:.05"></div>' +
+                '<div style="position:fixed;inset:0;background:radial-gradient(circle at 50% 38%,rgba(217,178,94,.10),transparent 55%);pointer-events:none;z-index:0"></div>' +
+                '<div class="wrap fadeup">' +
+                '<div class="brandrow">' + compassRose(30, 'var(--gold)', '') + '<span class="eyebrow">Armchair Expeditions</span></div>' +
+                '<h1 class="title">BURIED&nbsp;LORE</h1>' +
+                '<p class="tagline">The lost gold, buried caches, pirate loot, and tall tales hidden in legend and history — uncovered from the comfort of your couch.</p>' +
+                '<div class="parchcard fadeup" style="margin-top:34px;width:100%;max-width:600px;text-align:left;padding:22px 24px">' +
+                '<div style="display:flex;align-items:center;gap:12px;margin-bottom:12px"><div class="seal">' + ic('compass', 20, '#f6ead0') + '</div><div style="font-size:19px;font-weight:700;color:var(--ink)">An Armchair Adventure</div></div>' + disclaimerHTML() + '</div>' +
+                '<div style="margin-top:30px;width:100%;max-width:560px">' +
+                '<div style="display:flex;gap:10px;flex-wrap:wrap">' +
+                '<div style="position:relative;flex:1 1 240px"><span style="position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--parchd)">' + ic('search', 18, 'var(--parchd)') + '</span>' +
+                '<input id="searchInput" class="in-dark" placeholder="Enter a town, state, or region…" style="width:100%;padding:14px 14px 14px 42px;border-radius:12px;font-size:16px"></div>' +
+                '<button class="btn btn-gold" data-action="search" style="flex:0 0 auto;padding:14px 22px;border-radius:12px;font-size:15.5px;display:flex;align-items:center;gap:8px">' + ic('compass', 18) + ' Reveal the Legends</button>' +
+                '</div>' +
+                '<div style="margin-top:16px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center"><span style="font-size:12.5px;color:var(--parchd);align-self:center">Or wander into:</span>' + chips + '</div>' +
+                '</div>' +
+                '<div style="margin-top:40px;font-size:12px;color:var(--parchd);font-style:italic">A virtual hunt through documented legends &amp; folklore. The treasure is the tale.</div>' +
+                '</div>';
+        }
+
+        /* ---------------- render: journal ---------------- */
+        function journalHTML() {
+            var openThreads = state.threads.filter(function (t) { return !t.done; }).length;
+            function stat(icon, n, label) { return '<div class="stat">' + ic(icon, 16, 'var(--gold)') + '<div style="font-size:20px;font-weight:700;color:var(--goldb);line-height:1;margin-top:4px">' + n + '</div><div style="font-size:10px;letter-spacing:.04em;text-transform:uppercase;color:var(--parchd);margin-top:3px">' + label + '</div></div>'; }
+            var s = '<div class="jhead"><div style="display:flex;align-items:center;gap:9px">' + ic('bookOpen', 20, 'var(--gold)') + '<div><div style="font-size:18px;font-weight:700;color:var(--goldb);line-height:1">Field Journal</div><div style="font-size:11px;color:var(--parchd);font-style:italic;margin-top:3px">Your expedition so far</div></div></div>' +
+                '<button class="iconbtn btn" data-action="toggle-journal" title="Hide journal" style="width:30px;height:30px;border-radius:8px">' + ic('chevronLeft', 17) + '</button></div>';
+            s += '<div class="jscroll" style="flex:1;overflow-y:auto;padding:14px 14px 24px">';
+            s += '<div class="statgrid">' + stat('compass', state.regions.length, 'Regions') + stat('scrollText', state.uncovered.length, 'Legends') + stat('bookmark', state.saved.length, 'Saved') + stat('flag', openThreads, 'Threads') + '</div>';
+            if (state.threads.length) {
+                s += '<div style="margin-bottom:20px"><div class="sechead" style="color:var(--gold)">' + ic('flag', 15) + ' Threads to Follow</div><div style="display:flex;flex-direction:column;gap:7px">';
+                state.threads.forEach(function (t) {
+                    var chk = '<button class="btn" data-action="toggle-thread" data-tid="' + esc(t.id) + '" title="Mark done" style="width:20px;height:20px;border-radius:5px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border:1px solid ' + (t.done ? 'var(--gold)' : 'rgba(217,178,94,.4)') + ';background:' + (t.done ? 'var(--gold)' : 'transparent') + ';color:#221808">' + (t.done ? ic('check', 13) : '') + '</button>';
+                    var mid = '';
+                    if (t.type === 'place') { mid = '<span class="link" data-action="explore-place" data-place="' + esc(t.place) + '" style="flex:1;font-size:12.5px;line-height:1.35;text-decoration:' + (t.done ? 'line-through' : 'none') + ';opacity:' + (t.done ? '.55' : '1') + ';display:flex;align-items:center;gap:5px">' + ic('mapPin', 12) + '<span>' + esc(t.text) + '</span></span>'; }
+                    else { mid = '<span style="flex:1;font-size:12.5px;line-height:1.35;color:var(--parch);text-decoration:' + (t.done ? 'line-through' : 'none') + ';opacity:' + (t.done ? '.55' : '1') + ';display:flex;align-items:flex-start;gap:5px">' + ic('helpCircle', 12) + '<span>' + esc(t.text) + '</span></span>'; }
+                    s += '<div style="display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:9px;background:rgba(217,178,94,.05);border:1px solid rgba(217,178,94,.18)">' + chk + mid + '<button class="xbtn" data-action="remove-thread" data-tid="' + esc(t.id) + '" title="Remove">' + ic('trash', 13) + '</button></div>';
+                });
+                s += '</div></div>';
+            }
+            if (state.saved.length) {
+                s += '<div style="margin-bottom:20px"><div class="sechead" style="color:var(--gold)">' + ic('bookmarkCheck', 15) + ' Saved Legends</div><div style="display:flex;flex-direction:column;gap:7px">';
+                state.saved.forEach(function (it) { var m = cat(it.category); s += '<div class="mini" data-action="open-lead" data-id="' + esc(it.id) + '" style="display:flex;align-items:center;gap:9px;padding:8px 9px;border-radius:9px;background:rgba(217,178,94,.05);border:1px solid rgba(217,178,94,.18)">' + ic(m.icon, 16, m.color) + '<div style="flex:1;min-width:0"><div style="font-size:13.5px;color:var(--goldb);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(it.title) + '</div><div style="font-size:10.5px;color:var(--parchd);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px">' + esc(it.location) + '</div></div><button class="xbtn" data-action="unsave" data-id="' + esc(it.id) + '" title="Remove">' + ic('x', 14) + '</button></div>'; });
+                s += '</div></div>';
+            }
+            if (state.regions.length) {
+                s += '<div style="margin-bottom:20px"><div class="sechead" style="color:var(--gold)">' + ic('compass', 15) + ' Regions Explored</div><div style="display:flex;flex-wrap:wrap;gap:7px">';
+                state.regions.forEach(function (r) { var cur = r.q === state.location; s += '<button class="chip" data-action="start-hunt" data-loc="' + esc(r.q) + '" title="' + esc(r.q) + '" style="padding:5px 10px;border-radius:16px;font-size:11.5px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;' + (cur ? 'border:1px solid var(--gold);color:var(--goldb)' : '') + '">' + esc(r.q) + '</button>'; });
+                s += '</div></div>';
+            }
+            if (state.uncovered.length) {
+                var list = state.showAllUncovered ? state.uncovered : state.uncovered.slice(0, 10);
+                s += '<div><div class="sechead" style="color:var(--gold)">' + ic('scrollText', 15) + ' Legends Uncovered</div><div style="display:flex;flex-direction:column;gap:7px">';
+                list.forEach(function (u) { var m = cat(u.category); var sv = state.saved.some(function (x) { return leadKey(x) === leadKey(u); }); s += '<div class="mini" data-action="open-lead" data-id="' + esc(u.id) + '" style="display:flex;align-items:center;gap:9px;padding:8px 9px;border-radius:9px;background:rgba(0,0,0,.18);border:1px solid rgba(217,178,94,.12)">' + ic(m.icon, 15, m.color) + '<div style="flex:1;min-width:0"><div style="font-size:13px;color:var(--parch);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(u.title) + '</div><div style="font-size:10.5px;color:var(--parchd);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px">' + esc(u.location) + '</div></div>' + (sv ? ic('bookmarkCheck', 13, 'var(--gold)') : '') + '</div>'; });
+                if (state.uncovered.length > 10) s += '<button class="link" data-action="toggle-uncovered" style="background:none;border:none;font-size:12px;text-align:left;padding:4px 2px;font-family:Georgia,serif">' + (state.showAllUncovered ? 'Show fewer' : ('+ ' + (state.uncovered.length - 10) + ' earlier')) + '</button>';
+                s += '</div></div>';
+            }
+            if (!state.regions.length && !state.uncovered.length && !state.saved.length && !state.threads.length) {
+                s += '<div style="color:var(--parchd);font-size:13px;line-height:1.6;font-style:italic;padding:10px 4px">Your expedition begins here. As you explore regions, uncover legends, and flag leads, this journal fills with your trail.</div>';
+            }
+            s += '</div>';
+            return s;
+        }
+
+        /* ---------------- render: map + cards ---------------- */
+        function mapHTML(leads, sub, label) {
+            var W = 800, H = 360;
+            var pins = leads.map(function (l) { var px = 70 + seeded(l.id, 'x') * (W - 140); var py = 80 + seeded(l.id, 'y') * (H - 150); if (px > 600 && py < 135) py = 150 + seeded(l.id, 'y2') * 120; if (px < 250 && py < 78) py = 100 + seeded(l.id, 'y3') * 120; return { l: l, px: px, py: py }; });
+            var route = ''; pins.forEach(function (p, i) { route += (i === 0 ? 'M ' : 'L ') + p.px.toFixed(1) + ' ' + p.py.toFixed(1) + ' '; });
+            var s = '<div style="border-radius:18px;overflow:hidden;border:1px solid rgba(217,178,94,.3);box-shadow:0 16px 40px rgba(0,0,0,.5)">';
+            s += '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:auto;display:block">';
+            s += '<defs><radialGradient id="parch" cx="35%" cy="25%" r="90%"><stop offset="0%" stop-color="#f4ead0"/><stop offset="55%" stop-color="#e8d7b0"/><stop offset="100%" stop-color="#d6bf92"/></radialGradient></defs>';
+            s += '<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="url(#parch)"/>';
+            s += '<ellipse cx="120" cy="300" rx="150" ry="70" fill="#b89b62" opacity="0.10"/><ellipse cx="680" cy="280" rx="130" ry="80" fill="#b89b62" opacity="0.09"/>';
+            s += '<g fill="none" stroke="#6b5436" stroke-width="1" opacity="0.16"><path d="M40,250 C160,200 240,300 360,250 C480,200 560,300 760,250"/><path d="M40,290 C160,250 240,330 360,290 C480,250 560,330 760,290"/><path d="M80,120 C180,90 260,150 360,120"/></g>';
+            s += '<rect x="14" y="14" width="' + (W - 28) + '" height="' + (H - 28) + '" fill="none" stroke="#6b5436" stroke-width="1.5" stroke-dasharray="3 5" opacity="0.5" rx="6"/>';
+            s += '<path d="' + route + '" fill="none" stroke="#b24a36" stroke-width="1.6" stroke-dasharray="2 7" stroke-linecap="round" opacity="0.55"/>';
+            s += '<g transform="translate(712,80)" stroke="#6b5436" fill="#6b5436" opacity="0.65"><circle r="36" fill="none" stroke-width="1.4"/><circle r="27" fill="none" stroke-width="0.7" stroke-dasharray="1 3"/>';
+            [0, 90, 180, 270].forEach(function (a) { s += '<polygon points="0,-32 4,-8 0,0 -4,-8" transform="rotate(' + a + ')" opacity="0.9"/>'; });
+            [45, 135, 225, 315].forEach(function (a) { s += '<polygon points="0,-20 3,-6 0,0 -3,-6" transform="rotate(' + a + ')" opacity="0.5"/>'; });
+            s += '<text y="-40" font-family="Georgia, serif" font-size="9" text-anchor="middle" font-weight="700">N</text></g>';
+            s += '<g transform="translate(34,40)"><text font-family="Georgia, serif" font-size="13" fill="#6b5436" font-style="italic">' + esc(sub) + '</text><text y="24" font-family="Georgia, serif" font-size="22" fill="#3a2c19" font-weight="700">' + esc(label.length > 34 ? label.slice(0, 33) + '…' : label) + '</text></g>';
+            s += '<text x="' + (W - 30) + '" y="' + (H - 24) + '" text-anchor="end" font-family="Georgia, serif" font-style="italic" font-size="13" fill="#6b5436" opacity="0.7">~ here be stories ~</text>';
+            pins.forEach(function (p, i) {
+                var m = cat(p.l.category); s += '<g class="pin" data-action="open-lead" data-id="' + esc(p.l.id) + '" transform="translate(' + p.px + ',' + p.py + ')" style="animation:drop .5s ease ' + (0.08 * i) + 's both">' +
+                    '<ellipse cx="0" cy="2" rx="9" ry="3" fill="rgba(0,0,0,0.25)"/><path d="M0,0 C-13,-20 -13,-38 0,-38 C13,-38 13,-20 0,0 Z" fill="' + m.color + '" stroke="#3a2c19" stroke-width="1"/><circle cx="0" cy="-25" r="9.5" fill="#fbf4e2" stroke="#3a2c19" stroke-width="0.8"/><text x="0" y="-21.5" text-anchor="middle" font-family="Georgia, serif" font-size="11" font-weight="700" fill="#3a2c19">' + p.l.n + '</text></g>';
+            });
+            s += '</svg></div>';
+            return s;
+        }
+        function cardHTML(l) {
+            var m = cat(l.category); var sv = isSaved(l);
+            return '<div class="card" data-action="open-lead" data-id="' + esc(l.id) + '">' +
+                '<div style="position:absolute;top:-30px;right:-30px;width:90px;height:90px;border-radius:50%;background:' + m.color + ';opacity:.07"></div>' +
+                '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><div style="display:flex;align-items:center;gap:8px">' +
+                '<div class="cardnum" style="border:1.5px solid ' + m.color + ';color:' + m.color + '">' + l.n + '</div>' +
+                '<span style="display:flex;align-items:center;gap:6px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:' + m.color + ';font-weight:600">' + ic(m.icon, 14, m.color) + ' ' + esc(l.category) + '</span></div>' +
+                '<button class="iconbtn" data-action="save-lead" data-id="' + esc(l.id) + '" title="Save to journal" style="width:30px;height:30px;border-radius:8px">' + (sv ? ic('bookmarkCheck', 16) : ic('bookmark', 16)) + '</button></div>' +
+                '<h3 style="margin:0;font-size:21px;line-height:1.25;color:var(--goldb)">' + esc(l.title) + '</h3>' +
+                '<div style="font-size:11px;color:var(--parchd);letter-spacing:.04em;margin-top:-6px">' + esc(l.era) + '</div>' +
+                '<p style="margin:0;font-size:14.5px;line-height:1.6;color:var(--parch);font-style:italic;flex-grow:1">"' + esc(l.teaser) + '"</p>' +
+                '<div style="display:flex;align-items:center;gap:6px;color:var(--gold);font-size:13px;font-weight:600;margin-top:4px">Open the investigation ' + ic('chevronRight', 16) + '</div></div>';
+        }
+        function gridHTML() { return state.leads.filter(function (l) { return state.filter === 'All' || l.category === state.filter; }).map(function (l, i) { return '<div style="animation:fadeUp .5s ease ' + (0.05 * i) + 's both">' + cardHTML(l) + '</div>'; }).join(''); }
+
+        /* ---------------- render: dossier ---------------- */
+        function dossierHTML() {
+            var lead = state.activeLead, m = cat(lead.category), d = state.dossier;
+            var s = '<div class="overlay scroll" id="dossierOverlay"><div class="panel fadeup">';
+            s += '<button class="btn closeb" data-action="close-dossier">' + ic('x', 18) + '</button>';
+            s += '<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><span style="display:flex;align-items:center;gap:6px;font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:' + m.color + ';font-weight:700">' + ic(m.icon, 15, m.color) + ' ' + esc(lead.category) + '</span><span style="color:var(--inks);font-size:12px">· ' + esc(lead.era) + '</span></div>';
+            s += '<h2 style="margin:0 30px 4px 0;font-size:30px;line-height:1.15;color:var(--ink)">' + esc(lead.title) + '</h2>';
+            s += '<div style="height:2px;width:70px;background:linear-gradient(90deg,var(--crimson),transparent);margin:12px 0 20px"></div>';
+            if (state.dStatus === 'loading') {
+                s += '<div style="display:flex;flex-direction:column;align-items:center;text-align:center;padding:44px 16px">' + compassRose(64, 'var(--inks)', 'spinfast') + '<div id="loadmsg" data-messages=\'' + esc(JSON.stringify(["Cross-checking the county records…", "Separating fact from fable…", "Tracing the legend to its source…", "Gathering names, dates & places…"])) + '\' style="font-size:18px;color:var(--ink);margin-top:20px"></div><div style="margin-top:8px;font-size:12px;color:var(--inks);font-style:italic">leafing through the archives &amp; folklore…</div></div>';
+                s += '</div></div>'; return s;
+            }
+            if (d) {
+                var paras = String(d.story || '').split(/\n{2,}/).filter(Boolean); if (paras.length <= 1) paras = String(d.story || '').split(/\n/).filter(Boolean);
+                var storyHtml = paras.map(function (p, i) { if (i === 0) { return '<p style="margin:0 0 16px"><span style="float:left;font-size:3.4rem;line-height:.78;font-weight:700;color:var(--crimson);margin-right:9px;margin-top:5px">' + esc(p.charAt(0)) + '</span>' + esc(p.slice(1)) + '</p>'; } return '<p style="margin:0 0 16px">' + esc(p) + '</p>'; }).join('');
+                s += '<div style="color:var(--ink);font-size:16.5px;line-height:1.75">' + storyHtml + '</div>';
+                // documented / folklore
+                var docu = asArr(d.documented), folk = asArr(d.folklore);
+                s += '<div class="row2col" style="margin:8px 0 18px">';
+                s += '<div class="box" style="background:rgba(80,120,150,.1);border:1px solid rgba(80,120,150,.3)"><div class="sechead" style="color:#3d6480">' + ic('feather', 15, '#3d6480') + ' Documented History</div><ul class="clean">' + docu.map(function (x) { return '<li style="display:flex;gap:8px;font-size:14px;color:var(--ink);line-height:1.5"><span style="color:#3d6480;flex-shrink:0">✓</span> ' + esc(typeof x === 'string' ? x : '') + '</li>'; }).join('') + '</ul></div>';
+                s += '<div class="box" style="background:rgba(178,74,54,.09);border:1px solid rgba(178,74,54,.32)"><div class="sechead" style="color:var(--crimson)">' + ic('sparkles', 15, 'var(--crimson)') + ' Folklore &amp; Rumor</div><ul class="clean">' + folk.map(function (x) { return '<li style="display:flex;gap:8px;font-size:14px;color:var(--ink);line-height:1.5"><span style="color:var(--crimson);flex-shrink:0">✦</span> ' + esc(typeof x === 'string' ? x : '') + '</li>'; }).join('') + '</ul></div>';
+                s += '</div>';
+                // figures / events
+                var figs = asArr(d.figures), evs = asArr(d.events);
+                if (figs.length || evs.length) {
+                    s += '<div class="row2col" style="margin-bottom:18px">';
+                    if (figs.length) { s += '<div class="box" style="background:rgba(120,90,40,.08);border:1px solid rgba(120,90,40,.25)"><div class="sechead" style="color:var(--inks)">' + ic('users', 15, 'var(--inks)') + ' Cast of Characters</div><ul class="clean" style="gap:9px">' + figs.map(function (f) { return '<li style="font-size:14px;color:var(--ink);line-height:1.45"><strong>' + esc(f && f.name ? f.name : '') + '</strong>' + (f && f.note ? '<span style="color:var(--inks)"> — ' + esc(f.note) + '</span>' : '') + '</li>'; }).join('') + '</ul></div>'; }
+                    if (evs.length) { s += '<div class="box" style="background:rgba(120,90,40,.08);border:1px solid rgba(120,90,40,.25)"><div class="sechead" style="color:var(--inks)">' + ic('clock', 15, 'var(--inks)') + ' Key Happenings</div><ul class="clean" style="gap:9px">' + evs.map(function (e) { return '<li style="font-size:14px;color:var(--ink);line-height:1.45"><strong>' + esc(e && e.event ? e.event : '') + '</strong>' + (e && e.note ? '<span style="color:var(--inks)"> — ' + esc(e.note) + '</span>' : '') + '</li>'; }).join('') + '</ul></div>'; }
+                    s += '</div>';
+                }
+                // theories + mysteries
+                var spec = asArr(d.speculations), myst = asArr(d.mysteries);
+                if (spec.length || myst.length) {
+                    s += '<div class="box" style="background:rgba(184,138,217,.1);border:1px solid rgba(150,110,190,.3);margin-bottom:18px"><div class="sechead" style="color:#8a5fb0">' + ic('lightbulb', 15, '#8a5fb0') + ' Theories &amp; Open Threads</div>';
+                    if (spec.length) s += '<ul class="clean" style="gap:7px;margin-bottom:10px">' + spec.map(function (x) { return '<li style="display:flex;gap:8px;font-size:14px;color:var(--ink);line-height:1.5">' + ic('lightbulb', 14, '#8a5fb0') + ' ' + esc(typeof x === 'string' ? x : '') + '</li>'; }).join('') + '</ul>';
+                    myst.forEach(function (q) { var qt = typeof q === 'string' ? q : ''; var f = isFlagged(mysteryId(qt)); s += '<div style="display:flex;align-items:flex-start;gap:8px;margin-top:6px">' + ic('helpCircle', 14, 'var(--inks)') + '<span style="flex:1;font-size:14px;color:var(--ink);line-height:1.5">' + esc(qt) + '</span><button class="pchip placebtn" data-action="flag-mystery" data-q="' + esc(qt) + '" style="padding:3px 9px;font-size:11.5px;background:' + (f ? 'rgba(120,90,40,.16)' : 'rgba(150,110,190,.18)') + ';color:' + (f ? 'var(--inks)' : '#7a4ea0') + ';flex-shrink:0">' + (f ? ic('check', 12) + ' Following' : ic('flag', 12) + ' Follow') + '</button></div>'; });
+                    s += '</div>';
+                }
+                // related places
+                var rps = asArr(d.relatedPlaces);
+                if (rps.length) {
+                    s += '<div style="margin-bottom:18px"><div class="sechead" style="color:var(--crimson)">' + ic('compass', 15, 'var(--crimson)') + ' Where to Explore Next</div><div style="display:flex;flex-direction:column;gap:10px">';
+                    rps.forEach(function (rp) { var pl = rp && rp.place ? rp.place : ''; var f = isFlagged(placeId(pl)); s += '<div style="background:rgba(178,74,54,.07);border:1px solid rgba(178,74,54,.25);border-radius:12px;padding:12px 14px"><div style="display:flex;align-items:center;gap:6px;margin-bottom:3px">' + ic('mapPin', 15, 'var(--crimson)') + '<span style="font-size:15.5px;font-weight:700;color:var(--ink)">' + esc(pl) + '</span></div>' + (rp && rp.why ? '<div style="font-size:13.5px;color:var(--inks);line-height:1.45;margin-bottom:10px">' + esc(rp.why) + '</div>' : '') + '<div style="display:flex;align-items:center;gap:8px"><button class="pchip placebtn btn-gold" data-action="explore-place" data-place="' + esc(pl) + '">' + ic('compass', 14) + ' Explore this area</button><button class="pchip placebtn" data-action="flag-place" data-place="' + esc(pl) + '" style="background:' + (f ? 'rgba(120,90,40,.16)' : 'rgba(120,90,40,.1)') + ';color:var(--inks);border:1px solid rgba(120,90,40,.3)">' + (f ? ic('check', 14) + ' In journal' : ic('flag', 14) + ' Flag for later') + '</button></div></div>'; });
+                    s += '</div></div>';
+                }
+                // area
+                if (d.area) s += '<div style="display:flex;gap:10px;background:rgba(120,90,40,.08);border-radius:10px;padding:12px 14px;margin-bottom:16px">' + ic('mapPin', 18, 'var(--inks)') + '<div><div style="font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--inks);font-weight:700;margin-bottom:3px">The General Region</div><div style="font-size:14.5px;color:var(--ink);line-height:1.5">' + esc(d.area) + '</div></div></div>';
+                // sources
+                var src = asArr(d.sources).filter(Boolean);
+                if (src.length) s += '<div style="margin-bottom:18px"><div style="font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--inks);font-weight:700;margin-bottom:6px">Drawn from</div><div style="font-size:13px;color:var(--inks);font-style:italic;line-height:1.6">' + esc(src.join('  ·  ')) + '</div></div>';
+                // Q&A
+                var k = leadKey(lead); var thread = state.qa[k] || [];
+                s += '<div style="margin-top:8px;border-top:1px solid rgba(120,90,40,.28);padding-top:18px"><div class="sechead" style="color:var(--ink)">' + ic('messageCircle', 15, 'var(--ink)') + ' Ask the Archivist</div><div style="font-size:13px;color:var(--inks);margin:-4px 0 12px">Dig deeper — the Archivist answers from this dossier.</div>';
+                s += '<div id="qaSuggest" style="display:' + (thread.length ? 'none' : 'flex') + ';flex-wrap:wrap;gap:7px;margin-bottom:12px">' + SUGGESTED.map(function (q) { return '<button class="pchip" data-action="qa-suggest" data-q="' + esc(q) + '" style="padding:6px 11px;border-radius:16px;font-size:12.5px;font-family:Georgia,serif;background:rgba(120,90,40,.1);border:1px solid rgba(120,90,40,.3);color:var(--ink);cursor:pointer">' + esc(q) + '</button>'; }).join('') + '</div>';
+                s += '<div id="qaThread" style="display:flex;flex-direction:column;gap:10px;margin-bottom:' + (thread.length ? '14px' : '0') + '">' + thread.map(function (msg) { return msg.role === 'user' ? bubbleU(msg.content) : bubbleA(msg.content); }).join('') + '</div>';
+                s += '<div style="display:flex;gap:8px"><input id="qaInput" class="in-parch" placeholder="Ask about a name, place, or clue…" style="flex:1;padding:11px 14px;border-radius:11px;font-size:14.5px"><button class="btn btn-gold" data-action="qa-send" style="padding:0 16px;border-radius:11px;display:flex;align-items:center;gap:6px;font-size:14px">' + ic('send', 15) + '</button></div></div>';
+            }
+            // reminder + save
+            s += '<div style="display:flex;align-items:center;gap:9px;background:rgba(178,74,54,.1);border:1px solid rgba(178,74,54,.3);border-radius:10px;padding:11px 14px;margin:20px 0 16px">' + ic('info', 17, 'var(--crimson)') + '<span style="font-size:13.5px;color:var(--ink)">An armchair adventure — savor the story, and leave the land exactly as it lies.</span></div>';
+            var sv = isSaved(lead);
+            s += '<button class="btn' + (sv ? '' : ' btn-gold') + '" data-action="save-lead" data-id="' + esc(lead.id) + '" style="padding:11px 18px;border-radius:11px;font-size:15px;display:flex;align-items:center;gap:8px;' + (sv ? 'background:rgba(120,90,40,.15);color:var(--ink);border:1px solid rgba(120,90,40,.4)' : '') + '">' + (sv ? ic('bookmarkCheck', 17) : ic('bookmark', 17)) + (sv ? ' Saved to your journal' : ' Save this legend to your journal') + '</button>';
+            s += '</div></div>';
+            return s;
+        }
+
+        /* ---------------- render: explorer ---------------- */
+        function explorerHTML() {
+            var openThreads = state.threads.filter(function (t) { return !t.done; }).length;
+            var s = PARTICLES;
+            s += '<div class="journal">' + journalHTML() + '</div>';
+            s += '<div class="jbackdrop" data-action="toggle-journal"></div>';
+            s += '<div class="shift">';
+            // header
+            s += '<div class="header"><div class="header-in"><div style="display:flex;align-items:center;gap:8px">';
+            s += '<button class="iconbtn btn" data-action="toggle-journal" title="Field Journal" style="width:38px;height:38px;border-radius:10px;position:relative">' + ic('bookOpen', 18) + (openThreads > 0 ? '<span style="position:absolute;top:-5px;right:-5px;background:var(--crimson);color:#fff;border-radius:9px;padding:0 5px;font-size:10.5px;font-weight:700;min-width:16px;text-align:center">' + openThreads + '</span>' : '') + '</button>';
+            s += '<div class="link" data-action="go-welcome" style="display:flex;align-items:center;gap:9px">' + compassRose(28, 'var(--gold)', '') + '<span style="font-weight:700;letter-spacing:.14em;font-size:17px;color:var(--goldb)">BURIED LORE</span></div></div>';
+            s += '<div style="display:flex;align-items:center;gap:9px;flex-wrap:wrap"><button class="ghost btn" data-action="show-info" style="padding:8px 12px;border-radius:10px;font-size:13px;display:flex;align-items:center;gap:7px">' + ic('info', 15) + ' Armchair adventure</button>';
+            s += '<button class="btn btn-gold" data-action="go-welcome" style="padding:8px 14px;border-radius:10px;font-size:13px;display:flex;align-items:center;gap:7px">' + ic('search', 15) + ' New Hunt</button></div></div></div>';
+            // main
+            s += '<div class="main">';
+            if (state.loadingLeads) {
+                s += '<div style="display:flex;flex-direction:column;align-items:center;text-align:center;padding:44px 16px">' + compassRose(64, 'var(--gold)', 'spinfast') + '<div id="loadmsg" data-messages=\'' + esc(JSON.stringify(["Unrolling the old maps…", "Consulting dusty archives…", "Following the whispers…", "Searching faded newspaper columns…", "Listening for tavern tales…"])) + '\' style="font-size:18px;color:var(--goldb);margin-top:20px"></div><div style="margin-top:8px;font-size:12px;color:var(--parchd);font-style:italic">leafing through the archives &amp; folklore…</div></div>';
+            } else if (state.leads) {
+                if (state.fallbackMode) {
+                    s += '<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:rgba(178,74,54,.1);border:1px solid rgba(178,74,54,.32);border-radius:12px;padding:12px 16px;margin-bottom:18px">' + ic('compass', 20, 'var(--crimson)') + '<div style="flex:1;min-width:200px;font-size:13.5px;color:var(--parch);line-height:1.5">We haven\'t charted local lore for "' + esc(state.location) + '" yet — so here are legends from across the land. Try a state or famous region, like "Arizona," "California," or "New Orleans."</div><button class="btn btn-gold" data-action="go-welcome" style="padding:8px 14px;border-radius:10px;font-size:13px;display:flex;align-items:center;gap:7px">' + ic('search', 15) + ' Search again</button></div>';
+                }
+                var sub = state.fallbackMode ? 'Famed legends of' : 'Charted near'; var label = state.fallbackMode ? 'the Whole Land' : state.location;
+                s += mapHTML(state.leads, sub, label);
+                s += '<p style="text-align:center;font-size:12.5px;color:var(--parchd);font-style:italic;margin:12px 0 24px">An illustrative chart, drawn for the spirit of the hunt — the pins mark legends, not real coordinates.</p>';
+                s += '<div style="display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:16px"><h2 style="margin:0;font-size:26px;color:var(--goldb)">' + (state.fallbackMode ? 'Legends from across the land' : 'Legends within your reach') + '<span style="font-size:14px;color:var(--parchd);font-weight:400;margin-left:10px">' + state.leads.length + ' found</span></h2></div>';
+                var catsSet = ['All']; state.leads.forEach(function (l) { if (catsSet.indexOf(l.category) < 0) catsSet.push(l.category); });
+                s += '<div id="filterRow" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px">' + catsSet.map(function (c) { return '<button class="chip' + (state.filter === c ? ' active' : '') + '" data-action="set-filter" data-cat="' + esc(c) + '" style="padding:6px 13px;border-radius:20px;font-size:12.5px">' + esc(c) + '</button>'; }).join('') + '</div>';
+                s += '<div id="leadGrid" class="cardgrid">' + gridHTML() + '</div>';
+            }
+            s += '<div style="margin-top:50px;padding-top:22px;border-top:1px solid rgba(217,178,94,.16);text-align:center;font-size:12.5px;color:var(--parchd);font-style:italic;line-height:1.7">Buried Lore is a virtual experience for the couch-bound adventurer. Documented history and folklore are kept plainly separated.<br>Please don\'t dig, trespass, or remove any real property — here, there\'s no need to venture out at all.</div>';
+            s += '</div></div>';
+            if (state.activeLead) s += dossierHTML();
+            if (state.showInfo) s += infoHTML();
+            return s;
+        }
+        function infoHTML() {
+            return '<div class="overlay" id="infoOverlay" style="align-items:center"><div class="infoModal fadeup"><button class="btn closeb" data-action="close-info" style="top:14px;right:14px;width:32px;height:32px">' + ic('x', 17) + '</button><div style="display:flex;align-items:center;gap:12px;margin-bottom:14px"><div class="seal">' + ic('compass', 20, '#f6ead0') + '</div><div style="font-size:20px;font-weight:700;color:var(--ink)">An Armchair Adventure</div></div>' + disclaimerHTML() + '</div></div>';
+        }
+
+        /* ---------------- main render ---------------- */
+        var app = document.getElementById('app');
+        function render() {
+            if (state._loaderTimer) { clearInterval(state._loaderTimer); state._loaderTimer = null; }
+            var prevModal = document.getElementById('dossierOverlay'); var prevScroll = prevModal ? prevModal.scrollTop : 0;
+            if (state.screen === 'welcome') app.innerHTML = welcomeHTML();
+            else app.innerHTML = explorerHTML();
+            var newModal = document.getElementById('dossierOverlay'); if (newModal && prevModal) newModal.scrollTop = prevScroll;
+            document.body.classList.toggle('journal-open', state.journalOpen);
+            var lm = document.getElementById('loadmsg');
+            if (lm && lm.dataset.messages) { try { var msgs = JSON.parse(lm.dataset.messages); var i = 0; lm.textContent = msgs[0]; state._loaderTimer = setInterval(function () { i = (i + 1) % msgs.length; var el = document.getElementById('loadmsg'); if (el) el.textContent = msgs[i]; else { clearInterval(state._loaderTimer); } }, 1500); } catch (e) { } }
+        }
+        function refreshGrid() { var g = document.getElementById('leadGrid'); if (g) g.innerHTML = gridHTML(); var fr = document.getElementById('filterRow'); if (fr) { [].forEach.call(fr.children, function (b) { b.classList.toggle('active', b.getAttribute('data-cat') === state.filter); }); } }
+
+        /* ---------------- events ---------------- */
+        function getLeadById(id) { var fb = FB_BY_ID[id]; if (!fb) return null; var n = 1; if (state.leads) { for (var i = 0; i < state.leads.length; i++) { if (state.leads[i].id === id) { n = state.leads[i].n; break; } } } return toLead(fb, n - 1); }
+        document.addEventListener('click', function (e) {
+            var t = e.target.closest('[data-action]');
+            // background close
+            if (!t) { if (e.target.id === 'dossierOverlay') { closeDossier(); } else if (e.target.id === 'infoOverlay') { state.showInfo = false; render(); } return; }
+            var a = t.getAttribute('data-action');
+            if (a === 'go-welcome') { state.screen = 'welcome'; render(); return; }
+            if (a === 'search') { var inp = document.getElementById('searchInput'); startHunt(inp ? inp.value : ''); return; }
+            if (a === 'start-hunt') { startHunt(t.getAttribute('data-loc')); return; }
+            if (a === 'toggle-journal') { state.journalOpen = !state.journalOpen; document.body.classList.toggle('journal-open', state.journalOpen); return; }
+            if (a === 'show-info') { state.showInfo = true; render(); return; }
+            if (a === 'close-info') { state.showInfo = false; render(); return; }
+            if (a === 'open-lead') { var l = getLeadById(t.getAttribute('data-id')); if (l) openLead(l); return; }
+            if (a === 'close-dossier') { closeDossier(); return; }
+            if (a === 'set-filter') { state.filter = t.getAttribute('data-cat'); refreshGrid(); return; }
+            if (a === 'save-lead') { var l2 = getLeadById(t.getAttribute('data-id')); if (l2) { toggleSave(l2); render(); } return; }
+            if (a === 'unsave') { var l3 = getLeadById(t.getAttribute('data-id')); if (l3) { toggleSave(l3); render(); } return; }
+            if (a === 'flag-place') { flagPlaceA(t.getAttribute('data-place')); render(); return; }
+            if (a === 'explore-place') { explorePlace(t.getAttribute('data-place')); return; }
+            if (a === 'flag-mystery') { addThread({ id: mysteryId(t.getAttribute('data-q')), type: 'mystery', text: t.getAttribute('data-q') }); render(); return; }
+            if (a === 'toggle-thread') { toggleThread(t.getAttribute('data-tid')); render(); return; }
+            if (a === 'remove-thread') { removeThread(t.getAttribute('data-tid')); render(); return; }
+            if (a === 'toggle-uncovered') { state.showAllUncovered = !state.showAllUncovered; render(); return; }
+            if (a === 'qa-send') { sendQuestion(); return; }
+            if (a === 'qa-suggest') { sendQuestion(t.getAttribute('data-q')); return; }
+        });
+        function flagPlaceA(p) { addThread({ id: placeId(p), type: 'place', text: p, place: p }); }
+        document.addEventListener('keydown', function (e) {
+            if (e.key !== 'Enter') return;
+            if (e.target.id === 'searchInput') { startHunt(e.target.value); }
+            else if (e.target.id === 'qaInput') { sendQuestion(); }
+        });
+        window.addEventListener('resize', function () {
+            var desk = window.matchMedia('(min-width:1024px)').matches;
+            if (desk !== state._wasDesk) { state._wasDesk = desk; state.journalOpen = desk; document.body.classList.toggle('journal-open', state.journalOpen); }
+        });
+
+        /* ---------------- init ---------------- */
+        state._wasDesk = window.matchMedia('(min-width:1024px)').matches;
+        loadJournal();
+        render();
+    </script>
+</body>
+
+</html>
